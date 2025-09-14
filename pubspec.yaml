@@ -1,0 +1,29 @@
+name: flutter_mvvm_inject
+description: "MVVM Example with inject_flutter"
+publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.9.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+  inject_flutter: ^1.0.2
+  inject_annotation: ^1.0.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^6.0.0
+  inject_generator: ^1.0.2
+  build_runner: ^2.5.4
+  mocktail: ^1.0.4
+
+flutter:
+
+  uses-material-design: true
