@@ -6,18 +6,18 @@ import 'package:inject_annotation/inject_annotation.dart' as _i3;
 import 'package:inject_flutter/inject_flutter.dart' as _i8;
 import 'package:inject_flutter/src/view_model_factory.dart' as _i7;
 
-import 'app.dart' as _i2;
-import 'home_screen.dart' as _i12;
-import 'home_screen_view_model.dart' as _i6;
-import 'injector.dart' as _i1;
-import 'stepped_calculator.dart' as _i4;
-import 'stepped_counter.dart' as _i10;
-import 'stepped_counter_view_model.dart' as _i5;
+import 'main.dart' as _i1;
+import 'src/app.dart' as _i2;
+import 'src/home_screen.dart' as _i12;
+import 'src/home_screen_view_model.dart' as _i6;
+import 'src/stepped_calculator.dart' as _i4;
+import 'src/stepped_counter.dart' as _i10;
+import 'src/stepped_counter_view_model.dart' as _i5;
 
-class Injector$Component implements _i1.Injector {
-  factory Injector$Component.create() => Injector$Component._();
+class AppComponent$Component implements _i1.AppComponent {
+  factory AppComponent$Component.create() => AppComponent$Component._();
 
-  Injector$Component._() {
+  AppComponent$Component._() {
     final steppedCalculator$Provider = _SteppedCalculator$Provider();
     final steppedCounterViewModel$Provider =
         _SteppedCounterViewModel$Provider(steppedCalculator$Provider);
