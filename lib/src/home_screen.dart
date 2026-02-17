@@ -5,6 +5,7 @@ import 'package:flutter_mvvm_inject/src/stepped_counter.dart';
 import 'package:inject_annotation/inject_annotation.dart';
 import 'package:inject_flutter/inject_flutter.dart';
 
+import 'global_counter.dart';
 import 'home_screen_view_model.dart';
 
 @assistedFactory
@@ -18,11 +19,14 @@ class HomeScreen extends StatelessWidget {
     @assisted super.key,
     required SteppedCounterFactory steppedCounterFactory,
     required ViewModelFactory<HomeScreenViewModel> viewModelFactory,
+    required GlobalCounterFactory counterFactory,
   }) : _steppedCounterFactory = steppedCounterFactory,
-       _viewModelFactory = viewModelFactory;
+       _viewModelFactory = viewModelFactory,
+       _globalCounterFactory = counterFactory;
 
   final SteppedCounterFactory _steppedCounterFactory;
   final ViewModelFactory<HomeScreenViewModel> _viewModelFactory;
+  final GlobalCounterFactory _globalCounterFactory;
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +45,7 @@ class HomeScreen extends StatelessWidget {
                   _steppedCounterFactory.create(seed: 0, step: 1),
                   _steppedCounterFactory.create(seed: 3, step: 5),
                   _steppedCounterFactory.create(seed: 7, step: 9),
+                  _globalCounterFactory.create(),
                 ],
               ),
             ),

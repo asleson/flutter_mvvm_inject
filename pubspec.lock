@@ -206,6 +206,13 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
+  flutter_event_component_system:
+    dependency: "direct main"
+    description:
+      path: "/Users/rasleson/dev/flutter_event_component_system"
+      relative: false
+    source: path
+    version: "0.0.6"
   flutter_lints:
     dependency: "direct dev"
     description:

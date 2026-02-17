@@ -1,8 +1,16 @@
 # flutter_mvvm_inject
 
-MVVM Example with `inject_flutter`
+MVVM Example with `inject_flutter` and Flutter ECS
 
 ## Getting Started
+
+### Local Flutter ECS
+
+Flutter ECS appeared to have some changes on its main branch in source control that are unreleased, so I decided
+to base this work directly off what's in the Flutter ECS repo.  This setup assumes that `flutter_event_component_system`
+is cloned next to this repo, sharing the same parent directory.  See `pubspec.yaml` lines 17-18.
+
+### Setup
 
 After cloning this repo, run the following command to get the dependencies:
 
@@ -22,3 +30,33 @@ To run as a web application, use:
 ```shell
 flutter run -d chrome
 ```
+
+## Notes Regarding inject_flutter and Flutter ECS Integration
+
+The `GlobalCounterIncrementedEvent`, `GlobalCounterComponent`, and `GlobalCounterSystem` instances are created by
+`inject_flutter`.  The `GlobalCounterIncrementedEvent` instance is injected into the `SteppedCounterViewModel` instance
+and is triggered as part of the button click handler.  As an aside, I also tried injecting the `GlobalCounterComponent`
+into the `SteppedCounterViewModel` instance, and updated component directly from there, and it worked as expected, with
+global counter being rebuilt when the component value was updated.
+
+The unit tests use real instances of the Flutter ECS classes.  I experimented with using mocks, as mocking dependencies
+is normally what I do.  But the Event and Component classes are so simple and singular-focused that it made sense just to 
+use real instances.
+
+The biggest departure from "normal" Flutter ECS is that `getEntity` or `getSystem` functions are not used, because the 
+instances are injected directly.  In `GlobalCounterSystem`, both the `GlobalCounterComponent` and `GlobalCounterIncrementedEvent`
+instances are injected directly into the `GlobalCounterSystem` constructor.  In this case the `SteppedCalculator` is overkill
+because it's so simple, but I wanted to demonstrate how stateless services can be used to handle business logic with the 
+Flutter ECS classes strictly handling state.
+
+You can see that the Flutter ECS classes are all annotated with `@singleton` which tells the `inject_flutter` tool to 
+generate a singleton instance of the class that is always reused.
+
+`GlobalCounterSystem` has a unit test that verifies that the `GlobalCounterComponent` instance is updated correctly.
+
+All unit tests pass.
+
+**ONE BIG QUESTION:**   In method `initialize` in class `SteppedCounterViewModel`, I have to have a `delay` before triggering
+the `GlobalCounterIncrementedEvent` instance (this is done so the global counter is initialized with the sum of the seed values).
+If the `delay` is not there, the global counter will read zero, instead of 10.  It looks like it's because the event is 
+triggered but there are no listeneres yet registered.  Maybe because it's when the app is starting?  

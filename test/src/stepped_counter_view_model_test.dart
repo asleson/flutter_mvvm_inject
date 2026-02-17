@@ -1,5 +1,7 @@
 // test/src/stepped_counter_view_model_test.dart
 
+import 'package:flutter_event_component_system/flutter_event_component_system.dart';
+import 'package:flutter_mvvm_inject/src/global_counter_feature/global_counter_incremented_event.dart';
 import 'package:flutter_mvvm_inject/src/stepped_calculator.dart';
 import 'package:flutter_mvvm_inject/src/stepped_counter_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,18 +13,39 @@ const int _step = 5;
 // define the mock SteppedCalculator class
 class _MockSteppedCalculator extends Mock implements SteppedCalculator {}
 
+// define a mock ECSEntityListener class to listen for events
+class _MockECSEntityListener extends Mock implements ECSEntityListener {}
+
 void main() {
   group('SteppedCounterViewModel Tests', () {
     late _MockSteppedCalculator mockSteppedCalculator;
+    late GlobalCounterIncrementedEvent globalCounterIncrementedEvent;
+    late _MockECSEntityListener mockECSEntityListener;
     late SteppedCounterViewModel viewModel;
+    bool isGlobalCounterIncrementedEventTriggered = false;
 
     setUp(() {
       // create the mocked SteppedCalculator instance
       mockSteppedCalculator = _MockSteppedCalculator();
 
+      // create the mocked GlobalCounterIncrementedEvent instance
+      globalCounterIncrementedEvent = GlobalCounterIncrementedEvent();
+      registerFallbackValue(globalCounterIncrementedEvent);
+
+      // create the mocked ECSEntityListener and add it to the event to listen for changes
+      mockECSEntityListener = _MockECSEntityListener();
+      globalCounterIncrementedEvent.addListener(mockECSEntityListener);
+      when(() => mockECSEntityListener.onEntityChanged(any())).thenAnswer((
+        invocation,
+      ) {
+        // indicate that the event was triggered by setting the flag to true
+        isGlobalCounterIncrementedEventTriggered = true;
+      });
+
       // create the view model instance and initialize it
       viewModel = SteppedCounterViewModel(
-        steppedCalculator: mockSteppedCalculator,
+        mockSteppedCalculator,
+        globalCounterIncrementedEvent,
       )..initialize(seed: _seed, step: _step);
     });
 
@@ -70,6 +93,9 @@ void main() {
       );
       expect(verificationResult.callCount, 1);
       expect(verificationResult.captured, [_seed, _step]);
+
+      // verify that the global counter incremented event was triggered with the correct increment
+      expect(isGlobalCounterIncrementedEventTriggered, true);
     });
 
     test('button text', () {
