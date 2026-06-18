@@ -52,11 +52,13 @@ Flutter ECS classes strictly handling state.
 You can see that the Flutter ECS classes are all annotated with `@singleton` which tells the `inject_flutter` tool to 
 generate a singleton instance of the class that is always reused.
 
+An instance of `ECSManager` is created via `inject_flutter` in the `ECSModule` and injected into the `App` widget.  We do this
+so that the `ECSManager` is initialized before the rest of the Flutter app is initialized.  Note that
+while the `ECSManager` instance injected into `App` is unused there, it is created using the same name and set of features
+that would otherwise be created by the `ECSScope`. Since we use the same name, the ECS boostrap code will reuse the 
+`ECSManager` instance that was created by `inject_flutter`.
+
 `GlobalCounterSystem` has a unit test that verifies that the `GlobalCounterComponent` instance is updated correctly.
 
 All unit tests pass.
 
-**ONE BIG QUESTION:**   In method `initialize` in class `SteppedCounterViewModel`, I have to have a `delay` before triggering
-the `GlobalCounterIncrementedEvent` instance (this is done so the global counter is initialized with the sum of the seed values).
-If the `delay` is not there, the global counter will read zero, instead of 10.  It looks like it's because the event is 
-triggered but there are no listeneres yet registered.  Maybe because it's when the app is starting?  

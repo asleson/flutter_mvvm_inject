@@ -23,12 +23,10 @@ import 'src/stepped_counter.dart' as _i15;
 import 'src/stepped_counter_view_model.dart' as _i9;
 
 class AppComponent$Component implements _i1.AppComponent {
-  factory AppComponent$Component.create(
-          {_i2.GlobalCounterModule? globalCounterModule}) =>
-      AppComponent$Component._(
-          globalCounterModule ?? _i2.GlobalCounterModule());
+  factory AppComponent$Component.create({_i2.EcsModule? ecsModule}) =>
+      AppComponent$Component._(ecsModule ?? _i2.EcsModule());
 
-  AppComponent$Component._(_i2.GlobalCounterModule globalCounterModule) {
+  AppComponent$Component._(_i2.EcsModule ecsModule) {
     final globalCounterComponent$Provider = _GlobalCounterComponent$Provider();
     final steppedCalculator$Provider = _SteppedCalculator$Provider();
     final globalCounterIncrementedEvent$Provider =
@@ -48,7 +46,8 @@ class AppComponent$Component implements _i1.AppComponent {
       globalCounterIncrementedEvent$Provider,
     );
     final homeScreenViewModel$Provider = _HomeScreenViewModel$Provider();
-    final globalCounterViewModel$Provider = _GlobalCounterViewModel$Provider();
+    final globalCounterViewModel$Provider =
+        _GlobalCounterViewModel$Provider(globalCounterComponent$Provider);
     final viewModelFactorySteppedCounterViewModel$Provider =
         _ViewModelFactorySteppedCounterViewModel$Provider(
             steppedCounterViewModel$Provider);
@@ -69,11 +68,16 @@ class AppComponent$Component implements _i1.AppComponent {
     );
     final setECSFeature$Provider = _SetECSFeature$Provider(
       globalCounterFeature$Provider,
-      globalCounterModule,
+      ecsModule,
+    );
+    final eCSManager$Provider = _ECSManager$Provider(
+      setECSFeature$Provider,
+      ecsModule,
     );
     _appFactory$Provider = _AppFactory$Provider(
       homeScreenFactory$Provider,
       setECSFeature$Provider,
+      eCSManager$Provider,
     );
   }
 
@@ -195,10 +199,13 @@ class _HomeScreenViewModel$Provider
 
 class _GlobalCounterViewModel$Provider
     implements _i4.Provider<_i11.GlobalCounterViewModel> {
-  const _GlobalCounterViewModel$Provider();
+  const _GlobalCounterViewModel$Provider(this._globalCounterComponent$Provider);
+
+  final _GlobalCounterComponent$Provider _globalCounterComponent$Provider;
 
   @override
-  _i11.GlobalCounterViewModel get() => _i11.GlobalCounterViewModel();
+  _i11.GlobalCounterViewModel get() =>
+      _i11.GlobalCounterViewModel(_globalCounterComponent$Provider.get());
 }
 
 class _ViewModelFactorySteppedCounterViewModel$Provider
@@ -402,7 +409,7 @@ class _SetECSFeature$Provider implements _i4.Provider<Set<_i19.ECSFeature>> {
 
   final _GlobalCounterFeature$Provider _globalCounterFeature$Provider;
 
-  final _i2.GlobalCounterModule _module;
+  final _i2.EcsModule _module;
 
   Set<_i19.ECSFeature>? _singleton;
 
@@ -411,19 +418,40 @@ class _SetECSFeature$Provider implements _i4.Provider<Set<_i19.ECSFeature>> {
       _module.provideEcsFeatures(_globalCounterFeature$Provider.get());
 }
 
+class _ECSManager$Provider implements _i4.Provider<_i19.ECSManager> {
+  _ECSManager$Provider(
+    this._setECSFeature$Provider,
+    this._module,
+  );
+
+  final _SetECSFeature$Provider _setECSFeature$Provider;
+
+  final _i2.EcsModule _module;
+
+  _i19.ECSManager? _singleton;
+
+  @override
+  _i19.ECSManager get() =>
+      _singleton ??= _module.provideEcsManager(_setECSFeature$Provider.get());
+}
+
 class _AppFactory$Provider implements _i4.Provider<_i3.AppFactory> {
   _AppFactory$Provider(
     this._homeScreenFactory$Provider,
     this._setECSFeature$Provider,
+    this._eCSManager$Provider,
   );
 
   final _HomeScreenFactory$Provider _homeScreenFactory$Provider;
 
   final _SetECSFeature$Provider _setECSFeature$Provider;
 
+  final _ECSManager$Provider _eCSManager$Provider;
+
   late final _i3.AppFactory _factory = _AppFactory$Factory(
     _homeScreenFactory$Provider,
     _setECSFeature$Provider,
+    _eCSManager$Provider,
   );
 
   @override
@@ -434,16 +462,20 @@ class _AppFactory$Factory implements _i3.AppFactory {
   const _AppFactory$Factory(
     this._homeScreenFactory$Provider,
     this._setECSFeature$Provider,
+    this._eCSManager$Provider,
   );
 
   final _HomeScreenFactory$Provider _homeScreenFactory$Provider;
 
   final _SetECSFeature$Provider _setECSFeature$Provider;
 
+  final _ECSManager$Provider _eCSManager$Provider;
+
   @override
   _i3.App create({_i16.Key? key}) => _i3.App(
         key: key,
         homeScreenFactory: _homeScreenFactory$Provider.get(),
         ecsFeatures: _setECSFeature$Provider.get(),
+        ecsManager: _eCSManager$Provider.get(),
       );
 }

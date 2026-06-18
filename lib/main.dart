@@ -11,7 +11,7 @@ void main() {
   runApp(AppComponent.create().appFactory.create());
 }
 
-@Component([GlobalCounterModule])
+@Component([EcsModule])
 abstract class AppComponent {
   static const create = g.AppComponent$Component.create;
 

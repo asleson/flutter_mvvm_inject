@@ -17,15 +17,11 @@ class SteppedCounterViewModel extends ChangeNotifier {
     this._globalCounterIncrementedEvent,
   );
 
-  Future<void> initialize({required int seed, required int step}) async {
+  void initialize({required int seed, required int step}) {
     _step = step;
     _steppedValue = seed;
 
-    // if this delay is not here, the global counter will be zero at startup,
-    // instead of showing 10 (the sum of the seed values).
-    // WHY?  It seems like the Event's listeners are not yet registered?
-    // Am I doing something wrong?
-    await Future.delayed(const Duration(milliseconds: 5));
+    // trigger the incremented event with the seed value to initialize the global counter
     _triggerGlobalCounterIncrementedEvent(seed);
   }
 
