@@ -11,11 +11,11 @@ dependencies:
   flutter:
     sdk: flutter
 
-  cupertino_icons: ^1.0.8
+  cupertino_icons: ^2.0.0
   inject_flutter: ^1.0.2
   inject_annotation: ^1.0.1
   flutter_event_component_system:
-    path: ../flutter_event_component_system
+    path: ../flutter_event_component_system/ecs
 
 dev_dependencies:
   flutter_test:

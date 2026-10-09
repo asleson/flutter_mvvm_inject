@@ -10,29 +10,52 @@ abstract class GlobalCounterFactory {
   GlobalCounter create({Key? key});
 }
 
-class GlobalCounter extends ECSWidget {
+class GlobalCounter extends StatelessWidget {
   @assistedInject
-  const GlobalCounter({@assisted super.key, required this.viewModelFactory});
+  const GlobalCounter({
+    @assisted super.key,
+    required GlobalCounterDisplayFactory globalCounterDisplayFactory,
+  }) : _globalCounterDisplayFactory = globalCounterDisplayFactory;
 
-  final ViewModelFactory<GlobalCounterViewModel> viewModelFactory;
+  final GlobalCounterDisplayFactory _globalCounterDisplayFactory;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 20.0),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: <Widget>[
+          const Text('Sum of all counter values:'),
+          _globalCounterDisplayFactory.create(),
+        ],
+      ),
+    );
+  }
+}
+
+@assistedFactory
+abstract class GlobalCounterDisplayFactory {
+  GlobalCounterDisplay create({Key? key});
+}
+
+class GlobalCounterDisplay extends ECSWidget {
+  @assistedInject
+  const GlobalCounterDisplay({
+    @assisted super.key,
+    required ViewModelFactory<GlobalCounterViewModel> viewModelFactory,
+  }) : _viewModelFactory = viewModelFactory;
+
+  final ViewModelFactory<GlobalCounterViewModel> _viewModelFactory;
 
   @override
   Widget build(BuildContext context, ECSContext ecs) {
-    return viewModelFactory(
+    return _viewModelFactory(
       init: (viewModel) => viewModel.initialize(ecs),
       builder: (context, viewModel, _) {
-        return Padding(
-          padding: const EdgeInsets.only(top: 20.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              const Text('Sum of all counter values:'),
-              Text(
-                '${viewModel.globalCounterValue}',
-                style: Theme.of(context).textTheme.headlineMedium,
-              ),
-            ],
-          ),
+        return Text(
+          '${viewModel.globalCounterValue}',
+          style: Theme.of(context).textTheme.headlineMedium,
         );
       },
     );

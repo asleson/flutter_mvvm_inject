@@ -6,7 +6,7 @@ import 'package:inject_annotation/inject_annotation.dart';
 
 @inject
 @singleton
-final class GlobalCounterSystem extends ReactiveSystem {
+final class GlobalCounterSystem extends ECSReactiveSystem {
   final SteppedCalculator _steppedCalculator;
   final GlobalCounterComponent _globalCounterComponent;
   final GlobalCounterIncrementedEvent _globalCounterIncrementedEvent;
@@ -21,7 +21,7 @@ final class GlobalCounterSystem extends ReactiveSystem {
   void react() {
     final int newValue = _steppedCalculator.calculate(
       initialValue: _globalCounterComponent.value,
-      step: _globalCounterIncrementedEvent.data!,
+      step: _globalCounterIncrementedEvent.data,
     );
     _globalCounterComponent.update(newValue);
   }
